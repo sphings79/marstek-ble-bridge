@@ -1,2 +1,2 @@
-version=v1.3.25
-control_commit=b285cee6b43e595a492ac12fde77e67a0542b0c5
+version=v1.3.26
+control_commit=a60eedf57700f8b2dacee10a3ab9266def460067
