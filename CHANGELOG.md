@@ -6,6 +6,12 @@ each release also carries its full notes on the
 
 Versions apply to the bridge firmware and the web interface it serves, which are released together.
 
+## v1.4.0-beta.32 — 2026-12-10
+**Beta.** The firmware is unchanged from v1.4.0-beta.31 apart from the version; the web interface changes.
+- **The display stays on during a storage firmware transfer** where the browser allows it. On the bridge's own
+  page (plain http) there is no wake lock, so the card asks you to keep the screen on.
+- **Fix: the copy buttons of the API token card work over plain http.**
+
 ## v1.4.0-beta.31 — 2026-11-21
 **Beta.** Bridge and web interface only work together. Flash firmware and web image.
 - **More settings over REST.** Besides peak shaving, the same API token now sets the maximum discharge
@@ -306,6 +312,12 @@ other way round. Not yet tested against real storages in several slots.
   If nothing holds the storage, the bridge connects for the command and releases it again shortly
   after. See the README.
 - `/api/diag` now lists every slot and reports the free heap, to judge how many connections fit.
+
+## v1.3.26 — 2026-12-10
+- **The display stays on during a storage firmware transfer** where the browser allows it. On the bridge's own
+  page (plain http) browsers offer no wake lock, so the card now asks you to keep the screen on and the page
+  in the foreground. (Web interface only; the firmware is unchanged from v1.3.23.)
+
 
 ## v1.3.25 — 2026-11-20
 - **Fix: a battery module below 0 °C showed about 6552 °C.** The module temperature was read as an unsigned
