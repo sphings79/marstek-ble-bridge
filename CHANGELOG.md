@@ -6,6 +6,11 @@ each release also carries its full notes on the
 
 Versions apply to the bridge firmware and the web interface it serves, which are released together.
 
+## v1.3.26 — 2026-12-10
+- **The display stays on during a storage firmware transfer** where the browser allows it. On the bridge's own
+  page (plain http) browsers offer no wake lock, so the card now asks you to keep the screen on and the page
+  in the foreground. (Web interface only; the firmware is unchanged from v1.3.23.)
+
 ## v1.3.25 — 2026-11-20
 - **Fix: a battery module below 0 °C showed about 6552 °C.** The module temperature was read as an unsigned
   value, so a reading such as -0.9 °C came out as 6552.7 °C. It is now read as signed. (Web interface only;
