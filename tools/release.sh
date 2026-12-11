@@ -87,8 +87,11 @@ if [ -n "${HOSTING_SSH:-}" ]; then
     echo "Hosted app now serves: $(curl -4 -sL --max-time 20 "${HOSTING_URL:-}" | bundle_name || echo '?')"
     echo "New bundle:            $(bundle_name < "$tmp/out/index.html")"
     confirm "About to back up $HOSTING_WEBROOT/control on $HOSTING_SSH and replace it. control-beta is not touched."
-    ssh -4 "$HOSTING_SSH" "tar -czf '$HOSTING_BACKUP_DIR/marstek-control-\$(date +%Y%m%d-%H%M).tar.gz' -C '$HOSTING_WEBROOT' control && rm -rf '$HOSTING_WEBROOT/control.new' && mkdir '$HOSTING_WEBROOT/control.new'"
-    tar -C "$tmp/out" -cf - . | ssh -4 "$HOSTING_SSH" "tar -C '$HOSTING_WEBROOT/control.new' -xf -"
+    # Expanded here: inside the single quotes of the remote command $(date) would stay literal text.
+    backup="$HOSTING_BACKUP_DIR/marstek-control-$(date +%Y%m%d-%H%M).tar.gz"
+    ssh -4 "$HOSTING_SSH" "tar -czf '$backup' -C '$HOSTING_WEBROOT' control && rm -rf '$HOSTING_WEBROOT/control.new' && mkdir '$HOSTING_WEBROOT/control.new'"
+    # No AppleDouble (._*) files or macOS attributes on the web server.
+    COPYFILE_DISABLE=1 tar --no-xattrs -C "$tmp/out" -cf - . | ssh -4 "$HOSTING_SSH" "tar -C '$HOSTING_WEBROOT/control.new' -xf -"
     ssh -4 "$HOSTING_SSH" "chown -R '$HOSTING_OWNER' '$HOSTING_WEBROOT/control.new' && mv '$HOSTING_WEBROOT/control' '$HOSTING_WEBROOT/control.old' && mv '$HOSTING_WEBROOT/control.new' '$HOSTING_WEBROOT/control' && rm -rf '$HOSTING_WEBROOT/control.old'"
 else
     echo "HOSTING_SSH not set: hosted app NOT updated. Upload it by hand, then run tools/check-sync.sh."
