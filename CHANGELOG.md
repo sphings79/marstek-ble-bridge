@@ -6,6 +6,25 @@ each release also carries its full notes on the
 
 Versions apply to the bridge firmware and the web interface it serves, which are released together.
 
+## v1.4.0 — 2026-12-13
+Flash **firmware and web image** together: the control protocol changed and older web interfaces do not
+work with this firmware, nor the other way round.
+- **Up to three storages per bridge.** Each has its own slot and a "Device 1/2/3" bar in the interface.
+  An existing binding moves into slot 1 by itself.
+- **REST interface for Home Assistant**, secured by an API token (shown once, only its hash is stored):
+  peak shaving, discharge and charge power, power class, depth of discharge, self-consumption offset,
+  backup power, Bluetooth, LED and work mode, plus `/api/status`, `/api/connection`, `/api/log` and
+  `/api/diag`. The storage does not report these settings back, so an accepted request only means the
+  command was sent. Most of the settings are not yet verified on real storages. See the README.
+- **Connection settings:** adjustable hold time (5-3600 s) and "keep connected" per slot. While the bridge
+  is connected, the manufacturer's app cannot connect.
+- **One command at a time per storage**, so commands sent close together are no longer lost.
+- A kept connection that falls silent is reconnected.
+- **Update card:** choose any release from a list; betas only after turning them on.
+- **Fix: storage firmware update over the bridge** failed with "ACK timeout for command 0x0" because the two
+  activation commands could arrive 25 ms apart. The app now waits 600 ms between them.
+- **Fix: the copy buttons of the API token card work over plain http.**
+
 ## v1.4.0-beta.34 — 2026-12-13
 **Beta.** The firmware is unchanged apart from the version; the web interface changes.
 - **Storage firmware update over the bridge: longer pause during activation.** The two activation commands
