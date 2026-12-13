@@ -6,6 +6,10 @@ each release also carries its full notes on the
 
 Versions apply to the bridge firmware and the web interface it serves, which are released together.
 
+## v1.4.0-beta.33 — 2026-12-13
+**Beta.** Merges the stable line up to v1.3.27; the firmware is unchanged apart from the version.
+- **MPPT firmware no longer shows 0** right after a restart; the card says it is still reading and asks again.
+
 ## v1.4.0-beta.32 — 2026-12-10
 **Beta.** The firmware is unchanged from v1.4.0-beta.31 apart from the version; the web interface changes.
 - **The display stays on during a storage firmware transfer** where the browser allows it. On the bridge's own
@@ -312,6 +316,11 @@ other way round. Not yet tested against real storages in several slots.
   If nothing holds the storage, the bridge connects for the command and releases it again shortly
   after. See the README.
 - `/api/diag` now lists every slot and reports the free heap, to judge how many connections fit.
+
+## v1.3.27 — 2026-12-13
+- **MPPT firmware no longer shows 0** right after a restart; the card says it is still reading and asks again
+  until the version arrives. (Web interface only; the firmware is unchanged from v1.3.23.)
+
 
 ## v1.3.26 — 2026-12-10
 - **The display stays on during a storage firmware transfer** where the browser allows it. On the bridge's own
