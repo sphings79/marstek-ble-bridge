@@ -178,9 +178,9 @@ storage does not report these settings back, and the list is empty again after a
 
 | Endpoint | Body | Accepted |
 |---|---|---|
-| `/api/discharge-limit` | `{"power":0}` | 0-2500 W, maximum discharge power |
+| `/api/discharge-limit` | `{"power":0}` | 0-2500 W, maximum discharge power; refused with `409` on a Venus E 3.0, which has none (use the power class) |
 | `/api/charge-limit` | `{"power":2500}` | 0-2500 W, maximum charge power |
-| `/api/power-class` | `{"power":2500}` | 600, 800, 1200, 1500, 2200 or 2500 W; which ones a storage takes depends on the model, it ignores the rest |
+| `/api/power-class` | `{"power":2500}` | Venus A 800/1200/1500, Venus D 800/2200/2500, Venus E 1/2 800/2500, Venus E 3.0 600/800/2500 W; other values are refused with `409` |
 | `/api/depth-of-discharge` | `{"percent":80}` | 30-90 |
 | `/api/power-offset` | `{"offset":0}` | -2500 to 2500 W, the grid power the self-consumption controller aims for |
 | `/api/backup-power` | `{"enabled":true}` | true / false |

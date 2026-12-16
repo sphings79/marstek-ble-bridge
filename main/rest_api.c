@@ -542,6 +542,73 @@ typedef struct {
 // What was last sent per setting and slot; the storage does not report these back.
 static last_setting_t s_last_setting[SETTING_COUNT][BLE_MAX_SLOTS];
 
+typedef enum { MODEL_UNKNOWN, MODEL_VENUS_A, MODEL_VENUS_D, MODEL_VENUS_E12, MODEL_VENUS_E3 } model_t;
+
+/** Which model a slot holds, from the advertised name ("MST_VNSD_xxxx"); unknown when there is none. */
+static model_t slot_model(int slot)
+{
+    const char *name = ws_bridge_slot_name((uint8_t) slot);
+    if (strncmp(name, "MST_VNSA", 8) == 0) {
+        return MODEL_VENUS_A;
+    }
+    if (strncmp(name, "MST_VNSD", 8) == 0) {
+        return MODEL_VENUS_D;
+    }
+    if (strncmp(name, "MST_VNSE3", 9) == 0) {
+        return MODEL_VENUS_E3;
+    }
+    if (strncmp(name, "MST_ACCP", 8) == 0) {
+        return MODEL_VENUS_E12;
+    }
+    return MODEL_UNKNOWN;
+}
+
+// Power classes each model's firmware acts on; any other value is recognised and ignored.
+static const int CLASSES_A[] = {800, 1200, 1500};
+static const int CLASSES_D[] = {800, 2200, 2500};
+static const int CLASSES_E12[] = {800, 2500};
+static const int CLASSES_E3[] = {600, 800, 2500};
+
+/**
+ * Refuse what the storage's firmware would silently ignore, so the caller gets an error instead of
+ * a 200 that changes nothing. A model that could not be told is not restricted.
+ * Returns NULL when the value is fine, else the reason.
+ */
+static const char *model_refusal(const setting_t *st, int slot, int value)
+{
+    const model_t model = slot_model(slot);
+
+    if (st->cmd == 0x17 && model == MODEL_VENUS_E3) {
+        return "This storage has no free discharge limit; set the power class (600, 800 or 2500) instead";
+    }
+
+    if (st->cmd == 0x15) {
+        const int *list = NULL;
+        size_t count = 0;
+        switch (model) {
+            case MODEL_VENUS_A:   list = CLASSES_A;   count = 3; break;
+            case MODEL_VENUS_D:   list = CLASSES_D;   count = 3; break;
+            case MODEL_VENUS_E12: list = CLASSES_E12; count = 2; break;
+            case MODEL_VENUS_E3:  list = CLASSES_E3;  count = 3; break;
+            default: break;
+        }
+        for (size_t i = 0; list && i < count; i++) {
+            if (list[i] == value) {
+                return NULL;
+            }
+        }
+        if (list) {
+            switch (model) {
+                case MODEL_VENUS_A:   return "This storage takes the power classes 800, 1200 and 1500 only";
+                case MODEL_VENUS_D:   return "This storage takes the power classes 800, 2200 and 2500 only";
+                case MODEL_VENUS_E12: return "This storage takes the power classes 800 and 2500 only";
+                default:              return "This storage takes the power classes 600, 800 and 2500 only";
+            }
+        }
+    }
+    return NULL;
+}
+
 static esp_err_t setting_post(httpd_req_t *req)
 {
     const setting_t *st = (const setting_t *) req->user_ctx;
@@ -602,6 +669,12 @@ static esp_err_t setting_post(httpd_req_t *req)
         return ESP_OK;
     }
     cJSON_Delete(json);
+
+    const char *refusal = model_refusal(st, slot, value);
+    if (refusal) {
+        send_error(req, "409 Conflict", refusal);
+        return ESP_OK;
+    }
 
     uint8_t payload[2];
     size_t payload_len = 0;

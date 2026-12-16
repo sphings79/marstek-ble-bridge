@@ -6,6 +6,15 @@ each release also carries its full notes on the
 
 Versions apply to the bridge firmware and the web interface it serves, which are released together.
 
+## v1.4.1 — 2026-12-16
+- **The active device power class is shown at a glance.** Its button is filled, and the class is now read
+  from the storage itself on every model, so it is still there after a reload or a reconnect.
+- **REST refuses what a storage would ignore.** A Venus E 3.0 has no free discharge limit (its firmware
+  governs discharging through the power class), so `/api/discharge-limit` now answers `409` for it instead
+  of `200` with no effect. `/api/power-class` is checked per model as well (Venus A 800/1200/1500,
+  Venus D 800/2200/2500, Venus E 1/2 800/2500, Venus E 3.0 600/800/2500). The model comes from the
+  advertised name; a storage whose model cannot be told is not restricted.
+
 ## v1.4.0 — 2026-12-13
 Flash **firmware and web image** together: the control protocol changed and older web interfaces do not
 work with this firmware, nor the other way round.
