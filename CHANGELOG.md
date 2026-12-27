@@ -6,6 +6,10 @@ each release also carries its full notes on the
 
 Versions apply to the bridge firmware and the web interface it serves, which are released together.
 
+## v1.4.2 — 2026-12-27
+- **Turning the phone no longer cancels a storage firmware transfer**, and neither does switching to another
+  menu section. (Web interface only; the firmware is unchanged.)
+
 ## v1.4.1 — 2026-12-16
 - **The active device power class is shown at a glance.** Its button is filled, and the class is now read
   from the storage itself on every model, so it is still there after a reload or a reconnect.
