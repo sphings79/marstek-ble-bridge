@@ -1,6 +1,6 @@
 {
   "name": "Marstek BLE Bridge",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "new_install_prompt_erase": true,
   "builds": [
     {
